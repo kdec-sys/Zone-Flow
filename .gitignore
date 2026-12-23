@@ -1,0 +1,19 @@
+# local secrets & generated data
+.env
+data/*.db
+data/*.db-shm
+data/*.db-wal
+data/universe_upstox.json
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# editors / os
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

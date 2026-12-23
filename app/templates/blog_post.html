@@ -1,0 +1,55 @@
+{% extends "site_base.html" %}
+{% block title %}{{ post.title }} — {{ APP_NAME }} Journal{% endblock %}
+{% block description %}{{ post.excerpt }}{% endblock %}
+{% block content %}
+<section style="padding: 38px 0 64px">
+  <div class="wrap-narrow">
+    <div class="crumbs">
+      <a href="/">Home</a><span>/</span><a href="/blog">Journal</a><span>/</span><span>{{ post.tags.split(',')[0]|trim }}</span>
+    </div>
+    <div class="article">
+      <div class="article-meta">
+        <span class="av">ZF</span>
+        <span>ZONEFLOW desk</span><span>·</span><span>{{ post.published_at }}</span>
+        {% if post.status == 'draft' %}<span class="pill warn">Draft</span>{% endif %}
+      </div>
+      <h1 style="font-size: clamp(30px, 4.6vw, 46px); letter-spacing: -.035em; margin-bottom: 14px">{{ post.title }}</h1>
+      <p class="muted" style="font-size: 17px; margin-bottom: 18px">{{ post.excerpt }}</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom: 30px">
+        {% for t in post.tag_list %}<span class="pill">{{ t }}</span>{% endfor %}
+      </div>
+      <div class="prose">{{ post.html|safe }}</div>
+
+      <div class="article-foot">
+        <div>
+          <h3>See it on live candles</h3>
+          <p>The terminal draws the zone, invalidation level, targets and R:R on every name that makes the board.</p>
+        </div>
+        <a class="btn primary" href="/app">Open the terminal</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% if related %}
+<section class="section alt" style="padding: 54px 0">
+  <div class="wrap">
+    <div class="section-head" style="margin-bottom: 26px">
+      <span class="kicker">Keep reading</span>
+      <h2 style="font-size: 30px">More from the journal</h2>
+    </div>
+    <div class="blog-grid">
+      {% for p in related %}
+      <a class="post-card" href="/blog/{{ p.slug }}">
+        <div class="cover"><span>{{ p.tags.split(',')[0]|trim }}</span></div>
+        <div class="body">
+          <h3>{{ p.title }}</h3>
+          <p>{{ p.excerpt }}</p>
+          <div class="meta"><span>{{ p.published_at }}</span><span>Read →</span></div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

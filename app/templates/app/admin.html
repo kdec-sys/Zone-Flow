@@ -1,0 +1,116 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div id="adminRoot" data-uid="{{ user.id }}" data-name="{{ user.display }}">
+  <div class="page-title">
+    <div>
+      <h1>Admin console</h1>
+      <p>Journal articles, lessons and community moderation for this local instance. Workspace: <b style="color:var(--text)">{{ user.display }}</b> (local admin).</p>
+    </div>
+    <span class="pill accent">Local admin</span>
+  </div>
+
+  <div class="admin-tabs" role="tablist">
+    <button type="button" data-tab="overview" class="active">Overview</button>
+    <button type="button" data-tab="blog">Journal articles</button>
+    <button type="button" data-tab="lessons">Lessons</button>
+    <button type="button" data-tab="community">Community</button>
+  </div>
+
+  {# ---------------- Overview ---------------- #}
+  <section class="admin-pane active" data-pane="overview">
+    <div class="kpis" id="ovKpis">
+      <div class="kpi"><div class="k">Loading</div><div class="v">…</div><div class="s">Fetching overview</div></div>
+    </div>
+    <div class="two-col">
+      <div class="card card-pad">
+        <div class="sec-title">Engine &amp; data feed</div>
+        <div id="ovEngine"><div class="dim">Loading…</div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+        <div class="card card-pad">
+          <div class="sec-title">Most visited pages</div>
+          <div id="ovTopPaths"><div class="dim">Loading…</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="two-col mt16">
+      <div class="card card-pad" style="grid-column: 1 / -1">
+        <div class="sec-title">Recent activity</div>
+        <div id="ovRecentEvents"><div class="dim">Loading…</div></div>
+      </div>
+    </div>
+  </section>
+
+  {# ---------------- Blog ---------------- #}
+  <section class="admin-pane" data-pane="blog">
+    <div class="admin-split">
+      <div class="card card-pad">
+        <div class="sec-title" id="blogFormTitle">New article</div>
+        <form id="blogForm" autocomplete="off">
+          <input type="hidden" id="bId">
+          <div class="field"><label for="bTitle">Title *</label><input class="input" id="bTitle" maxlength="140" required></div>
+          <div class="field"><label for="bSlug">Slug <span class="dim" style="font-weight:500">(optional — generated from the title)</span></label><input class="input mono" id="bSlug" maxlength="90" placeholder="e.g. reading-the-first-zone"></div>
+          <div class="field"><label for="bExcerpt">Excerpt</label><textarea class="input" id="bExcerpt" rows="2" maxlength="320" placeholder="One or two lines shown on cards and in search results."></textarea></div>
+          <div class="form-two">
+            <div class="field"><label for="bDate">Publish date</label><input class="input" id="bDate" type="date"></div>
+            <div class="field"><label for="bStatus">Status</label><select class="input" id="bStatus"><option value="published">Published</option><option value="draft">Draft</option></select></div>
+          </div>
+          <div class="field"><label for="bTags">Tags <span class="dim" style="font-weight:500">(comma separated)</span></label><input class="input" id="bTags" maxlength="160" placeholder="Order blocks, Risk"></div>
+          <div class="field"><label for="bBody">Body * <span class="dim" style="font-weight:500">(HTML, or plain text with blank lines between paragraphs; start lines with # or ## for headings)</span></label><textarea class="input mono" id="bBody" rows="12" style="font-size:12px;line-height:1.6" placeholder="<p>Write the article…</p>"></textarea></div>
+          <div class="flex gap8 wrap">
+            <button class="btn primary" id="blogSave" type="submit">Publish article</button>
+            <button class="btn ghost hidden" id="blogCancel" type="button">Cancel edit</button>
+          </div>
+        </form>
+      </div>
+      <div class="card card-pad" style="min-width:0">
+        <div class="sec-title">All articles</div>
+        <div id="blogList"><div class="dim">Loading…</div></div>
+      </div>
+    </div>
+  </section>
+
+  {# ---------------- Lessons ---------------- #}
+  <section class="admin-pane" data-pane="lessons">
+    <div class="admin-split">
+      <div class="card card-pad">
+        <div class="sec-title" id="vFormTitle">New lesson</div>
+        <form id="vForm" autocomplete="off">
+          <input type="hidden" id="vId">
+          <div class="field"><label for="vTitle">Title *</label><input class="input" id="vTitle" maxlength="140" required></div>
+          <div class="field"><label for="vDesc">Short description</label><input class="input" id="vDesc" maxlength="400"></div>
+          <div class="form-two">
+            <div class="field"><label for="vDuration">Duration</label><input class="input" id="vDuration" maxlength="16" placeholder="e.g. 6 min"></div>
+            <div class="field"><label for="vSort">Sort order</label><input class="input mono" id="vSort" type="number" min="0" max="9999" step="1" value="0"></div>
+          </div>
+          <div class="field"><label for="vUrl">Video URL <span class="dim" style="font-weight:500">(YouTube link, embed URL or .mp4 — optional)</span></label><input class="input" id="vUrl" maxlength="500" placeholder="https://www.youtube.com/watch?v=…"></div>
+          <div class="field"><label for="vNotes">Notes</label><textarea class="input" id="vNotes" rows="7" maxlength="6000" placeholder="Lesson notes shown under the video / as a notes-only lesson."></textarea></div>
+          <div class="flex gap8 wrap">
+            <button class="btn primary" id="vSave" type="submit">Add lesson</button>
+            <button class="btn ghost hidden" id="vCancel" type="button">Cancel edit</button>
+          </div>
+        </form>
+      </div>
+      <div class="card card-pad" style="min-width:0">
+        <div class="sec-title">Lessons</div>
+        <div id="vList"><div class="dim">Loading…</div></div>
+      </div>
+    </div>
+  </section>
+
+  {# ---------------- Community ---------------- #}
+  <section class="admin-pane" data-pane="community">
+    <div class="card card-pad">
+      <div class="sec-title">Community posts <small>hide keeps a post out of the member feed; delete removes it and its comments</small></div>
+      <div id="adminPosts"><div class="dim">Loading…</div></div>
+    </div>
+  </section>
+</div>
+
+<style>
+  .admin-split { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .admin-split .form-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 1040px) { .admin-split { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .admin-split .form-two { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}

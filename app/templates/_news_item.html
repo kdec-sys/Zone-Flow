@@ -1,0 +1,11 @@
+<article class="news-item sev-{{ n.severity }}" data-news-id="{{ n.id }}">
+  <div class="n-meta">
+    <span class="pill {{ 'up' if n.severity == 'up' else ('down' if n.severity == 'down' else ('warn' if n.severity == 'warn' else 'accent')) }}">{{ n.category }}</span>
+    <span class="n-time mono">{{ n.time_label }}</span>
+    {% if n.symbols %}<span class="n-syms">{% for sym in n.symbols %}<a class="sym-chip" href="/app" title="Open in the terminal">{{ sym }}</a>{% endfor %}</span>{% endif %}
+    {% if n.simulated %}<span class="n-sim" title="Generated mechanically from the built-in simulator, not real-world news">simulated</span>{% endif %}
+  </div>
+  <h3>{{ n.headline }}</h3>
+  <p>{{ n.body }}</p>
+  <div class="n-foot">{{ n.source }}{% if n.sector %} · {{ n.sector }} sector{% endif %} · {{ n.as_of }}</div>
+</article>

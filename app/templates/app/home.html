@@ -1,0 +1,133 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="term-head">
+  <div>
+    <h1>Market picture</h1>
+    <div class="sub">Clean one-directional strength, ranked · as of <b id="asOf">{{ snap.as_of }}</b> · session <span id="sessionDate">{{ snap.session_date }}</span> <span class="pill {{ 'up' if snap.market_open else '' }}" id="phasePill">{{ 'Live' if snap.market_open else 'Closed' }}</span></div>
+  </div>
+  <div class="flex center gap8 wrap">
+    <div class="replay-box {{ '' if status.supports_replay else 'hidden' }}" id="replayBox" title="Replay the session minute by minute">
+      <button id="replayPlay" type="button" aria-label="Play replay">▶</button>
+      <input type="range" id="replayRange" min="5" max="{{ snap.live_idx if snap.live_idx > 5 else 375 }}" step="1" value="{{ snap.live_idx if snap.live_idx > 5 else 375 }}" aria-label="Replay minute">
+      <span class="rb-time" id="replayTime">{{ snap.as_of.replace(' IST','') }}</span>
+      <button id="replayLive" type="button" title="Jump to live">Live</button>
+    </div>
+  </div>
+</div>
+
+<details class="quick-help">
+  <summary><span class="dot accent"></span> How to read this screen <span class="qh-hint">3-step quick guide</span></summary>
+  <div class="qh-grid">
+    <div><b>1 ? Market picture</b><span>Each dot is one F&amp;O stock plotted by its move vs the previous close. Accent rings mark the day's picks; rings at the edges flag event risk.</span></div>
+    <div><b>2 ? Bullish &amp; bearish boards</b><span>The 20 cleanest one-directional moves on each side, ranked by strength. The top 3 become picks, with at most 2 from the same sector.</span></div>
+    <div><b>3 ? Open any name</b><span>Click a row to open its 5-minute chart with the zone, invalidation line, targets and reward-to-risk already drawn. The slider above replays the session minute by minute.</span></div>
+  </div>
+</details>
+
+{% if engine_warning %}
+<div class="replay-banner show" style="background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 40%, transparent); color: var(--warn)">
+  <span>{{ engine_warning }}</span>
+</div>
+{% endif %}
+
+<div class="replay-banner" id="replayBanner">
+  <span id="replayBannerText">Replay mode</span>
+  <span class="flex gap8 center">
+    <button class="btn xs" id="replayStepBack" type="button" title="One minute back">−1m</button>
+    <button class="btn xs" id="replayStepFwd" type="button" title="One minute forward">+1m</button>
+    <button class="btn xs primary" id="exitReplay" type="button">Back to live</button>
+  </span>
+</div>
+
+<div class="card picture-card">
+  <div style="min-width:0">
+    <div class="pc-title">
+      <h2><span class="dot accent"></span> Market picture
+        <span class="dim" style="font-weight:500; font-size:11.5px"> · {{ snap.universe }} F&amp;O stocks · % change vs previous close</span>
+      </h2>
+      <div class="legend">
+        <span><i class="dot up"></i> Advancing</span>
+        <span><i class="dot down"></i> Declining</span>
+        <span><i class="dot accent"></i> Pick</span>
+        <span><i class="dot warn"></i> Event risk</span>
+      </div>
+    </div>
+    <div class="pc-canvas-wrap" id="pictureWrap">
+      <canvas id="pictureCanvas" aria-label="Distribution of stock moves across the universe"></canvas>
+    </div>
+  </div>
+  <div class="pc-side">
+    <div class="pc-counts">
+      <div class="pc-count up">
+        <div class="lab"><span class="dot up"></span> Advancing</div>
+        <div class="num" id="pcBull">—</div>
+        <div class="bar"><i id="pcBarBull" style="width:0%"></i></div>
+      </div>
+      <div class="pc-count down">
+        <div class="lab"><span class="dot down"></span> Declining</div>
+        <div class="num" id="pcBear">—</div>
+        <div class="bar"><i id="pcBarBear" style="width:0%"></i></div>
+      </div>
+    </div>
+    <div class="pc-sectors">
+      <div class="pc-sector"><span>Leading</span><b id="pcLead">—</b></div>
+      <div class="pc-sector"><span>Lagging</span><b id="pcLag">—</b></div>
+      <div class="pc-sector"><span>Clean moves</span><b id="pcScored">—</b></div>
+    </div>
+  </div>
+</div>
+
+<div class="breadth-bar">
+  <span class="lbl up">▲ <b id="bbUp">—</b> advancing</span>
+  <div class="bb-track" aria-hidden="true">
+    <i class="u" id="bbBarUp" style="width:33%"></i><i class="n" id="bbBarFlat" style="width:1%"></i><i class="d" id="bbBarDown" style="width:66%"></i>
+  </div>
+  <span class="lbl down"><b id="bbDown">—</b> declining ▼</span>
+  <span class="lbl dim" style="font-weight:500">· <b id="bbFlat">—</b> flat</span>
+</div>
+
+<div class="mob-tabs" id="mobTabs">
+  <button type="button" data-pane="bullPane" class="active">Bullish board</button>
+  <button type="button" data-pane="bearPane">Bearish board</button>
+  <button type="button" data-pane="sectorPane">Sector flow</button>
+</div>
+
+<div class="terminal-grid">
+  <section class="card board mob-pane active" id="bullPane" aria-label="Bullish board">
+    <div class="board-head">
+      <div class="bh-left">
+        <h2><span class="dot up"></span> Bullish board</h2>
+        <span class="bh-meta" id="bullMeta">—</span>
+      </div>
+      <div class="pick-pills" id="bullPicks"></div>
+    </div>
+    <div id="bullBoard"><div class="empty">Loading board…</div></div>
+    <div class="board-foot" id="bullFoot">Clean upside strength · top 20 on the board · top 3 become picks (max 2 per sector, event risk excluded).</div>
+  </section>
+
+  <section class="card board mob-pane" id="bearPane" aria-label="Bearish board">
+    <div class="board-head">
+      <div class="bh-left">
+        <h2><span class="dot down"></span> Bearish board</h2>
+        <span class="bh-meta" id="bearMeta">—</span>
+      </div>
+      <div class="pick-pills" id="bearPicks"></div>
+    </div>
+    <div id="bearBoard"><div class="empty">Loading board…</div></div>
+    <div class="board-foot" id="bearFoot">Clean downside strength · top 20 on the board · top 3 become picks (max 2 per sector, event risk excluded).</div>
+  </section>
+
+  <aside class="card sector-rail mob-pane" id="sectorPane" aria-label="Sector flow">
+    <div class="sr-head">
+      <h2>Sector flow</h2>
+      <span>avg move</span>
+    </div>
+    <div class="sector-list" id="sectorList">
+      <div class="empty">Loading sectors…</div>
+    </div>
+  </aside>
+</div>
+
+<script id="bootBoard" type="application/json">{{ snap|tojson }}</script>
+<script id="bootStatus" type="application/json">{{ status|tojson }}</script>
+{% endblock %}

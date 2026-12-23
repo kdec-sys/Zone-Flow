@@ -1,0 +1,37 @@
+{% extends "site_base.html" %}
+{% block title %}Live News Desk — {{ APP_NAME }}{% endblock %}
+{% block description %}Continuously updated stock-moving headlines generated from the ZONEFLOW engine: breadth shifts, sector flow, clean-strength leaders, picks and order blocks.{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="wrap inner">
+    <div class="crumbs"><a href="/">Home</a><span>/</span><span>News</span></div>
+    <span class="kicker">Live desk</span>
+    <h1>Market news, as the engine reads it</h1>
+    <p>Every headline on this page is written mechanically from the same tape that drives the boards. It updates continuously as breadth, sector flow, picks, order blocks and event-risk flags change.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-top: 34px">
+  <div class="wrap-narrow">
+    <div class="news-panel">
+      <div class="news-bar">
+        <span class="news-live"><span class="dot live-dot up"></span> Updating continuously</span>
+        <span class="news-provider" data-news-meta>{{ 'Simulated feed' if news_meta.simulated else 'Live feed' }} · {{ news_meta.count }} headlines · updated {{ news_meta.updated_label }}</span>
+      </div>
+      <div class="news-list" id="newsList" data-limit="{{ news_meta.page_limit }}">
+        {% for n in items %}{% include "_news_item.html" %}{% else %}
+        <div class="empty"><strong>The desk is warming up</strong>Fresh headlines appear as soon as the engine completes its next pass.</div>
+        {% endfor %}
+      </div>
+      <div class="news-disclaimer" data-news-disclaimer>{{ news_meta.disclaimer }}</div>
+    </div>
+    <div class="news-cta card card-pad">
+      <div>
+        <b>See the levels behind the headline</b>
+        <span class="muted" style="display:block;font-size:13.5px">The terminal draws the zone, invalidation level, targets and reward-to-risk on every qualifying chart.</span>
+      </div>
+      <a class="btn primary" href="/app">Open the terminal</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

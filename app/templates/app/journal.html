@@ -1,0 +1,154 @@
+{% extends "app_base.html" %}
+{% set ent = user.entitlement %}
+{% block content %}
+<div class="page-title">
+  <div>
+    <h1>Journal</h1>
+    <p>Every trade you log makes the stats sharper. Entry, exit, setup and the habit behind it — no judgement, just the record.</p>
+  </div>
+  <div class="flex center gap8 wrap">
+    <span class="pill">{{ trades|length }} trade{{ '' if trades|length == 1 else 's' }}</span>
+    <a class="btn primary sm" href="#logTrade">Log a trade</a>
+  </div>
+</div>
+
+<div class="kpis">
+  <div class="kpi">
+    <div class="k">Net P&amp;L</div>
+    <div class="v {{ 'up' if summary.net_pnl > 0 else ('down' if summary.net_pnl < 0 else '') }}" id="kpiNet">{{ summary.net_pnl|inr }}</div>
+    <div class="s" id="kpiNetSub">{{ ('best ' ~ (summary.best|inr) ~ ' · worst ' ~ (summary.worst|inr)) if trades else 'No trades logged yet' }}</div>
+  </div>
+  <div class="kpi">
+    <div class="k">Win rate</div>
+    <div class="v" id="kpiWin">{{ '%.1f'|format(summary.win_rate) }}%</div>
+    <div class="s" id="kpiWinSub">{{ summary.wins }} win{{ '' if summary.wins == 1 else 's' }} · {{ summary.losses }} loss{{ '' if summary.losses == 1 else 'es' }}</div>
+  </div>
+  <div class="kpi">
+    <div class="k">Profit factor</div>
+    <div class="v" id="kpiPf">{{ '—' if summary.profit_factor is none else ('∞' if summary.profit_factor >= 99 else '%.2f'|format(summary.profit_factor)) }}</div>
+    <div class="s" id="kpiPfSub">{{ ('avg win ' ~ (summary.avg_win|inr) ~ ' · avg loss ' ~ (summary.avg_loss|inr)) if trades else 'gross win ÷ gross loss' }}</div>
+  </div>
+  <div class="kpi">
+    <div class="k">Closed trades</div>
+    <div class="v" id="kpiCount">{{ summary.count }}</div>
+    <div class="s" id="kpiCountSub">{{ trades and ('avg move ' ~ ('%+.2f'|format(summary.avg_r)) ~ '%') or 'closed trades' }}</div>
+  </div>
+</div>
+
+<div class="two-col" style="margin-bottom:14px">
+  <div class="card card-pad">
+    <div class="sec-title">Daily P&amp;L heatmap <small id="heatmapRange">last 12 weeks</small></div>
+    <div class="heatmap" id="heatmap"></div>
+    <div class="dim" style="font-size:11.5px;margin-top:10px;line-height:1.55">Each cell is a calendar day (Monday first). Green is a profitable day, red is a losing one; the number is that day's net P&amp;L.</div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+    <div class="card card-pad">
+      <div class="sec-title">By setup <small>net P&amp;L</small></div>
+      <div class="by-setup" id="setupBreakdown"><div class="empty" style="padding:18px 8px">Log a trade to see which setups pay you.</div></div>
+    </div>
+    <div class="card card-pad">
+      <div class="sec-title">Habit check <small>P&amp;L by habit tag</small></div>
+      <div id="habitList"><span class="dim">Habit tags from your trades will show up here.</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="card card-pad" style="margin-bottom:14px">
+  <div class="sec-title" id="logTrade">Log a trade <small>fields marked * are required</small></div>
+  <form id="tradeForm" autocomplete="off" novalidate>
+    <div class="form-grid" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px">
+      <div class="field" style="margin:0">
+        <label for="jSymbol">Symbol *</label>
+        <input class="input mono" id="jSymbol" name="symbol" type="text" placeholder="e.g. RELIANCE" maxlength="20" style="text-transform:uppercase" required>
+      </div>
+      <div class="field" style="margin:0">
+        <label for="jSide">Side *</label>
+        <select class="input" id="jSide" name="side">
+          <option value="long">Long</option>
+          <option value="short">Short</option>
+        </select>
+      </div>
+      <div class="field" style="margin:0">
+        <label for="jQty">Quantity *</label>
+        <input class="input mono" id="jQty" name="qty" type="number" min="1" step="1" placeholder="e.g. 75" required>
+      </div>
+      <div class="field" style="margin:0">
+        <label for="jSetup">Setup</label>
+        <select class="input" id="jSetup" name="setup">
+          <option value="Order block">Order block</option>
+          <option value="Liquidity sweep">Liquidity sweep</option>
+          <option value="Breakout retest">Breakout retest</option>
+          <option value="Pullback">Pullback</option>
+          <option value="Reversal">Reversal</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="field" style="margin:0">
+        <label for="jEntry">Entry price *</label>
+        <input class="input mono" id="jEntry" name="entry" type="number" min="0.01" step="0.05" placeholder="0.00" required>
+      </div>
+      <div class="field" style="margin:0">
+        <label for="jExit">Exit price *</label>
+        <input class="input mono" id="jExit" name="exit" type="number" min="0.01" step="0.05" placeholder="0.00" required>
+      </div>
+      <div class="field" style="margin:0">
+        <label for="jFrom">Entry date *</label>
+        <input class="input" id="jFrom" name="from_date" type="date" required>
+      </div>
+      <div class="field" style="margin:0">
+        <label for="jTo">Exit date *</label>
+        <input class="input" id="jTo" name="to_date" type="date" required>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:220px minmax(0,1fr);gap:10px;margin-top:10px" class="trade-note-row">
+      <div class="field" style="margin:0">
+        <label for="jHabit">Habit tag</label>
+        <select class="input" id="jHabit" name="habit">
+          <option value="">Select habit</option>
+          <option value="Followed plan">Followed plan</option>
+          <option value="Entered early">Entered early</option>
+          <option value="Chased the move">Chased the move</option>
+          <option value="Moved stop">Moved stop</option>
+          <option value="Oversized">Oversized</option>
+          <option value="Revenge trade">Revenge trade</option>
+          <option value="Hesitated">Hesitated</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="field" style="margin:0">
+        <label for="jNote">Note</label>
+        <input class="input" id="jNote" name="note" type="text" maxlength="1500" placeholder="What did you see? What would you repeat or change?">
+      </div>
+    </div>
+    <div class="flex between center wrap gap8" style="margin-top:12px">
+      <div class="dim" style="font-size:12px;line-height:1.5">P&amp;L is calculated as (exit − entry) × qty for longs, and the reverse for shorts. Nothing here is sent anywhere — it stays in your local database.</div>
+      <button class="btn primary" id="jSubmit" type="submit" style="flex:none">Save trade</button>
+    </div>
+  </form>
+</div>
+
+<div class="card" style="overflow:hidden">
+  <div class="sec-title" style="padding:13px 15px 0;margin-bottom:8px">Trade log <small id="tradesCount">{{ trades|length }} trade{{ '' if trades|length == 1 else 's' }}</small></div>
+  <div id="tradesEmpty" class="empty {{ 'hidden' if trades }}">
+    <strong>No trades logged yet</strong>
+    When you close a trade, log it above with the setup and the habit behind it. The heatmap and setup breakdown fill in as you go.
+  </div>
+  <div id="tradesTableWrap" class="table-wrap {{ 'hidden' if not trades }}">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Date</th><th>Symbol</th><th>Side</th><th style="text-align:right">Qty</th><th style="text-align:right">Entry</th><th style="text-align:right">Exit</th>
+          <th style="text-align:right">P&amp;L</th><th>Setup / habit</th><th>Note</th><th></th>
+        </tr>
+      </thead>
+      <tbody id="tradesBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<style>
+  @media (max-width: 980px) { .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+  @media (max-width: 700px) { .trade-note-row { grid-template-columns: 1fr !important; } }
+  @media (max-width: 460px) { .form-grid { grid-template-columns: 1fr !important; } }
+</style>
+{% endblock %}

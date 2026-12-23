@@ -1,0 +1,41 @@
+{% extends "site_base.html" %}
+{% block title %}Bio — {{ APP_NAME }}{% endblock %}
+{% block description %}The story behind the ZONEFLOW terminal.{% endblock %}
+{% block content %}
+<div class="bio-wrap">
+  <div class="bio-av">ZF</div>
+  <h1 style="font-size: 26px; letter-spacing: -.025em; margin-bottom: 2px">ZONEFLOW desk</h1>
+  <p class="muted" style="font-size: 13.5px; margin-bottom: 20px">Builder of the one-screen F&amp;O terminal</p>
+  <p class="muted" style="font-size: 14.5px; text-align: left">
+    I am a discretionary index and stock F&amp;O trader who got tired of the same morning ritual: twenty charts, three scanners, and still no clear answer to “what deserves my attention today?”
+  </p>
+  <p class="muted" style="font-size: 14.5px; text-align: left">
+    So I wrote down the rules I was already using by eye — clean one-directional strength measured against a stock's own range, the last opposite candle before a real break of structure, invalidation beyond the zone, targets at the next pool of liquidity — and turned them into an engine. {{ APP_NAME }} is what that engine looks like on one screen.
+  </p>
+  <p class="muted" style="font-size: 14.5px; text-align: left">
+    This site is a personal-use build. It keeps your journal, lessons and notes on your own machine or server. It is a tool for thinking, not a promise of profit.
+  </p>
+  <div class="bio-links">
+    <a class="bio-link" href="/app">
+      <span class="ic">01</span>
+      <span><b>Open the terminal</b><span>Market picture, boards, order-block charts and replay</span></span>
+    </a>
+    <a class="bio-link" href="/blog">
+      <span class="ic">02</span>
+      <span><b>Read the journal</b><span>Plain-English guides to order blocks, liquidity and process</span></span>
+    </a>
+    <a class="bio-link" href="/news">
+      <span class="ic">03</span>
+      <span><b>Read the live news desk</b><span>Fresh stock-moving headlines generated from the engine</span></span>
+    </a>
+    <a class="bio-link" href="/about">
+      <span class="ic">04</span>
+      <span><b>About {{ APP_NAME }}</b><span>Why it exists and how the engine thinks</span></span>
+    </a>
+    <a class="bio-link" href="mailto:support@zoneflow.local">
+      <span class="ic">05</span>
+      <span><b>Write to the desk</b><span>support@zoneflow.local</span></span>
+    </a>
+  </div>
+</div>
+{% endblock %}

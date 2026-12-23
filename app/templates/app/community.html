@@ -1,0 +1,55 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-title">
+  <div>
+    <h1>Community</h1>
+    <p>A calm board for charts, setups, questions and process notes. No tips, no pump talk, no personal attacks.</p>
+  </div>
+  <span class="pill" id="feedCount">—</span>
+</div>
+
+<div class="two-col">
+  <div style="min-width:0">
+    <div class="card card-pad" style="margin-bottom:14px">
+      <form class="composer" id="composerForm" autocomplete="off">
+        <div class="flex between center">
+          <div class="sec-title" style="margin:0">Share with the board</div>
+          <span class="dim mono" style="font-size:11px" id="postCount">0 / 2000</span>
+        </div>
+        <textarea class="input" id="postBody" rows="4" maxlength="2000" placeholder="What are you watching today? Share a setup, a question or a lesson from your journal…" aria-label="Post body" style="resize:vertical;min-height:92px"></textarea>
+        <div class="flex between center wrap gap8">
+          <div class="dim" style="font-size:12px">Your display name is shown next to the post. You can delete your own posts and comments.</div>
+          <button class="btn primary sm" id="postSubmit" type="submit" style="flex:none">Post</button>
+        </div>
+      </form>
+    </div>
+    <div id="postsList">
+      <div class="empty card"><strong>Loading posts…</strong></div>
+    </div>
+  </div>
+
+  <aside style="display:flex;flex-direction:column;gap:14px;min-width:0">
+    <div class="card card-pad">
+      <div class="sec-title" style="margin-bottom:8px">House rules</div>
+      <ul style="margin:0;padding-left:18px;font-size:13px;color:var(--muted);line-height:1.7">
+        <li>Discuss process, structure and risk — not tips or targets.</li>
+        <li>No screenshots of broker P&amp;L, no pump talk, no self-promotion.</li>
+        <li>Disagree with the idea, never with the person.</li>
+        <li>Keep it clean; the desk can hide or remove anything.</li>
+      </ul>
+    </div>
+    <div class="card card-pad">
+      <div class="sec-title" style="margin-bottom:8px">A useful post includes</div>
+      <div class="muted" style="font-size:13px;line-height:1.7">
+        <b style="color:var(--text)">The symbol and side</b> — and which board it came from.<br>
+        <b style="color:var(--text)">The level</b> — where the zone is and what invalidates it.<br>
+        <b style="color:var(--text)">The risk</b> — how you sized it before the trade.<br>
+        <b style="color:var(--text)">The lesson</b> — what you would repeat next time.
+      </div>
+    </div>
+    <div class="card card-pad" style="border-style:dashed">
+      <div class="muted" style="font-size:12.5px;line-height:1.65">Posts are stored on this server only. Nothing is shared outside this build. Be kind — every member is here to get better, not to be sold to.</div>
+    </div>
+  </aside>
+</div>
+{% endblock %}

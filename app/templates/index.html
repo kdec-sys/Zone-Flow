@@ -1,0 +1,433 @@
+﻿{% extends "site_base.html" %}
+{% block title %}{{ APP_NAME }} — One screen. The clean moves, ranked, with the zone already drawn.{% endblock %}
+{% block description %}ZONEFLOW ranks the F&amp;O universe by clean one-directional strength and draws the order block, invalidation level, liquidity targets and reward-to-risk on one screen.{% endblock %}
+
+
+{% block content %}
+{# ======================= HERO ======================= #}
+<section class="hero">
+  <div class="wrap inner">
+    <div>
+      <span class="eyebrow"><span class="dot accent"></span> F&amp;O terminal · order blocks · liquidity</span>
+      <h1>The market, reduced to <em>one screen.</em></h1>
+      <p class="lead">ZONEFLOW ranks every F&amp;O stock by clean one-directional strength, then draws the order block, invalidation level, liquidity targets and reward-to-risk for the strongest names on each side. No indicator maze. No twenty tabs.</p>
+      <div class="cta-row">
+        <a class="btn primary lg" href="/app">Open the terminal <span aria-hidden="true">→</span></a>
+        <a class="btn ghost lg" href="/news">Read the live news desk</a>
+        <a class="btn ghost lg" href="#how">See how it works</a>
+      </div>
+      <div class="trust-row">
+        <div class="t"><b>{{ snap.universe }}</b><span>F&amp;O stocks scanned</span></div>
+        <div class="t"><b>09:20</b><span>Board restarts IST</span></div>
+        <div class="t"><b>Z · S1 · R1 · R2</b><span>Levels per setup</span></div>
+        <div class="t"><b>1 min</b><span>Rank refresh cadence</span></div>
+      </div>
+    </div>
+
+    <div class="terminal-mock" aria-hidden="true">
+      <div class="tm-bar">
+        <span class="tm-title">Live board · {{ snap.as_of }}</span>
+        <span class="tm-time">{{ snap.minute_idx }} / 375 min</span>
+      </div>
+      <div class="tm-strip">
+        <div class="tm-dots">
+          <div class="zero"></div>
+          {% set ns = namespace(sb=0, su=0) %}
+          {% for p in snap.picture %}
+            {% if p.pct < 0 and ns.sb < 22 %}
+              <i class="s {{ 'pick' if p.is_pick }}" style="left: {{ (1.5 + ns.sb * 2.05)|round(1) }}%; top: {{ (50 + [40, (p.pct|abs * 8)]|min)|round(1) }}%"></i>
+              {% set ns.sb = ns.sb + 1 %}
+            {% endif %}
+          {% endfor %}
+          {% for p in snap.picture|reverse %}
+            {% if p.pct > 0 and ns.su < 22 %}
+              <i class="b {{ 'pick' if p.is_pick }}" style="left: {{ (97.5 - ns.su * 2.05)|round(1) }}%; top: {{ (50 - [40, (p.pct * 8)]|min)|round(1) }}%"></i>
+              {% set ns.su = ns.su + 1 %}
+            {% endif %}
+          {% endfor %}
+        </div>
+        <div class="tm-counts">
+          <span class="up">▲ {{ snap.breadth.bullish }} advancing</span>
+          <span class="down">▼ {{ snap.breadth.bearish }} declining</span>
+          <span class="dim">{{ snap.scored }} clean moves</span>
+        </div>
+      </div>
+      <div class="tm-cols">
+        <div class="tm-col">
+          <h5><span>Bullish board</span><span>Str</span></h5>
+          {% for r in bull %}
+          <div class="tm-row {{ 'pick' if r.is_pick }}">
+            <span class="sym">{{ r.symbol }}<small>{{ r.sector }}</small></span>
+            <span class="val up">{{ '%+.2f'|format(r.pct) }}%<small>{{ '%.2f'|format(r.strength) }} · #{{ r.rank }}</small></span>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="tm-col">
+          <h5><span>Bearish board</span><span>Str</span></h5>
+          {% for r in bear %}
+          <div class="tm-row {{ 'pick' if r.is_pick }}">
+            <span class="sym">{{ r.symbol }}<small>{{ r.sector }}</small></span>
+            <span class="val down">{{ '%+.2f'|format(r.pct) }}%<small>{{ '%.2f'|format(r.strength) }} · #{{ r.rank }}</small></span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="tm-foot">
+        <span>Top 20 each side · top 3 become picks</span>
+        <span>{% if snap.provider == 'mock' %}Simulated session{% else %}Upstox feed{% endif %}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="ticker">
+  <div class="wrap inner">
+    <span><b>Scanner</b> whole F&amp;O universe</span><span class="sep"></span>
+    <span><b>One-directional</b> 2× excursion filter</span><span class="sep"></span>
+    <span><b>Zones</b> on finished 5-minute candles</span><span class="sep"></span>
+    <span><b>Event risk</b> excluded from picks</span><span class="sep"></span>
+    <span><b>Journal</b> built in</span><span class="sep"></span>
+    <span><b>Replay</b> the whole session</span>
+  </div>
+</div>
+
+{# ======================= HOW IT WORKS ======================= #}
+<section class="section" id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="kicker">How it works</span>
+      <h2>From two hundred charts to a shortlist, <em>in one pass.</em></h2>
+      <p>Four jobs happen every minute, in order. You only see the result: a ranked board, a market picture and a chart that is ready to read.</p>
+    </div>
+
+    <div class="feature-row">
+      <div class="fr-text">
+        <span class="num">01 — RANK</span>
+        <h3>Clean strength, ranked</h3>
+        <p>A stock earns a strength score from its net move since the open, measured against its own average daily range over roughly 35 sessions. The move must be one-directional: the favourable excursion has to be at least twice the adverse one. Anything that fails drops off the board.</p>
+        <ul>
+          <li>Ranking starts at 09:20 IST — opening noise is ignored</li>
+          <li>Top 20 on each side make the Bullish and Bearish boards</li>
+          <li>Percentile shows where a move sits among the day's cleanest</li>
+        </ul>
+      </div>
+      <div class="viz">
+        <div class="viz-head"><b>Strength leaders</b><span>{{ snap.as_of }}</span></div>
+        <div class="viz-bars">
+          {% for r in bull[:3] + bear[:3] %}
+          <div class="viz-bar">
+            <span class="mono">{{ r.symbol }}</span>
+            <span class="track"><i class="{{ 'pos' if r.side == 'bull' else 'neg' }}" style="width: {{ [48, (r.strength * 13)]|min }}%"></i></span>
+            <span class="mono {{ 'up' if r.side == 'bull' else 'down' }}" style="text-align:right">{{ '%.2f'|format(r.strength) }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="viz-levels">
+          <span class="pill up">▲ {{ snap.breadth.bullish }} advancing</span>
+          <span class="pill down">▼ {{ snap.breadth.bearish }} declining</span>
+          <span class="pill">{{ snap.scored }} clean moves</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="feature-row flip">
+      <div class="fr-text">
+        <span class="num">02 — ORIENT</span>
+        <h3>One screen, every angle</h3>
+        <p>Before you open a single chart, the terminal tells you what kind of day it is. A dot map shows every stock's move relative to the open, breadth counts the advance–decline split, and sector flow shows where money is rotating so you do not take three correlated bets by accident.</p>
+        <ul>
+          <li>Market picture: advancing vs. declining, with picks highlighted</li>
+          <li>Sector flow: average move, signed strength, and how many names are up</li>
+          <li>Leading and lagging sectors surfaced above the fold</li>
+        </ul>
+      </div>
+      <div class="viz">
+        <div class="viz-head"><b>Sector flow</b><span>{{ snap.session_date }}</span></div>
+        {% set secs = snap.sectors %}
+        {% set top_secs = secs[:4] + secs[-2:] %}
+        <div class="viz-bars">
+          {% set mx = secs|map(attribute='avg_move')|map('abs')|max %}
+          {% for s in top_secs %}
+          <div class="viz-bar" style="grid-template-columns: 112px 1fr 56px">
+            <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ s.name }}</span>
+            <span class="track"><i class="{{ 'pos' if s.avg_move >= 0 else 'neg' }}" style="width: {{ (s.avg_move|abs / (mx or 1) * 50)|round(1) }}%"></i></span>
+            <span class="mono {{ 'up' if s.avg_move >= 0 else 'down' }}" style="text-align:right">{{ '%+.2f'|format(s.avg_move) }}%</span>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="viz-levels">
+          <span class="pill up">Leading · {{ snap.leaders.leading.name }} {{ '%+.2f'|format(snap.leaders.leading.avg_move) }}%</span>
+          <span class="pill down">Lagging · {{ snap.leaders.lagging.name }} {{ '%+.2f'|format(snap.leaders.lagging.avg_move) }}%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="feature-row">
+      <div class="fr-text">
+        <span class="num">03 — LEVEL</span>
+        <h3>The zone is already drawn</h3>
+        <p>On finished five-minute candles the engine looks for the last opposite candle before a forceful break of structure, with real displacement behind it. The candle body becomes the zone. A close through the far edge kills it. Everything else is anchored to that zone.</p>
+        <ul>
+          <li><b>Z</b> entry at the zone edge · <b>S1</b> invalidation a buffer beyond the body</li>
+          <li><b>R1 / R2</b> targets at unclosed swing highs, the day high or opposing blocks</li>
+          <li><b>Liquidity levels</b> mark resting pools beyond the invalidation level and above the zone</li>
+          <li>Reward-to-risk is computed for you, on every row</li>
+        </ul>
+      </div>
+      {% if demo and demo.setup %}
+      {% set st = demo.setup %}
+      {% set lo = [st.stop, st.t2]|min * 0.996 %}
+      {% set hi = [st.stop, st.t2]|max * 1.004 %}
+      <div class="viz">
+        <div class="viz-head"><b>{{ demo.symbol }} · 5-minute</b><span>{{ st.side|capitalize }} setup · R:R {{ '%.2f'|format(st.rr) }}</span></div>
+        <div class="viz-chart">
+          <svg viewBox="0 0 520 210" preserveAspectRatio="none" role="img" aria-label="Illustrative order block chart">
+            {% set ystop = svgy(st.stop, lo, hi) %}
+            {% set yz = svgy(st.z, lo, hi) %}
+            {% set yt1 = svgy(st.t1, lo, hi) %}
+            {% set yt2 = svgy(st.t2, lo, hi) %}
+            {% set ylo = svgy(st.zone_lo, lo, hi) %}
+            {% set yhi = svgy(st.zone_hi, lo, hi) %}
+            {# zone box #}
+            <rect x="178" y="{{ [ylo, yhi]|min }}" width="334" height="{{ (([ylo, yhi]|max|float) - ([ylo, yhi]|min|float))|abs + 1 }}" fill="rgba(56,189,248,.12)" stroke="rgba(56,189,248,.58)" stroke-dasharray="4 3" rx="2"/>
+            {# levels #}
+            <line x1="8" x2="512" y1="{{ yt2 }}" y2="{{ yt2 }}" stroke="#16c784" stroke-width="1.2" stroke-dasharray="5 4" opacity=".9"/>
+            <line x1="8" x2="512" y1="{{ yt1 }}" y2="{{ yt1 }}" stroke="#16c784" stroke-width="1.2" stroke-dasharray="5 4" opacity=".7"/>
+            <line x1="8" x2="512" y1="{{ yz }}" y2="{{ yz }}" stroke="#38bdf8" stroke-width="1.8"/>
+            <line x1="8" x2="512" y1="{{ ystop }}" y2="{{ ystop }}" stroke="#f05252" stroke-width="1.4" stroke-dasharray="5 4"/>
+            {% for a in st.liquidity[:2] %}
+              <line x1="8" x2="512" y1="{{ svgy(a.price, lo, hi) }}" y2="{{ svgy(a.price, lo, hi) }}" stroke="#fb7185" stroke-width="1" stroke-dasharray="2 4" opacity=".7"/>
+            {% endfor %}
+            {# illustrative candles drifting down into the zone then away #}
+            {% set pts = [(30, 0.80), (46, 0.66), (62, 0.74), (78, 0.52), (94, 0.58), (110, 0.44), (126, 0.5), (142, 0.36), (158, 0.42), (174, 0.30)] %}
+            {% for x, f in pts %}
+              {% set py = svgy(st.stop + (st.t2 - st.stop) * f, lo, hi) %}
+              <line x1="{{ x + 5 }}" x2="{{ x + 5 }}" y1="{{ py - 7 }}" y2="{{ py + 7 }}" stroke="{{ '#16c784' if loop.index is even else '#f05252' }}" stroke-width="1.4"/>
+              <rect x="{{ x }}" y="{{ py - 4 }}" width="10" height="8" rx="1.5" fill="{{ '#16c784' if loop.index is even else '#f05252' }}"/>
+            {% endfor %}
+            {% set zb = (st.zone_lo + st.zone_hi) / 2 %}
+            {% for x, f in [(196, -0.10), (214, -0.04), (232, -0.16), (250, 0.02), (268, 0.10), (286, 0.04), (304, 0.22), (322, 0.30), (340, 0.25), (358, 0.42), (376, 0.52), (394, 0.48), (412, 0.64), (430, 0.74), (448, 0.70), (466, 0.84), (484, 0.90), (502, 0.83)] %}
+              {% set py = svgy(zb + (st.t2 - zb) * f, lo, hi) %}
+              <line x1="{{ x + 5 }}" x2="{{ x + 5 }}" y1="{{ py - 8 }}" y2="{{ py + 8 }}" stroke="{{ '#16c784' if loop.index is even else '#f05252' }}" stroke-width="1.4"/>
+              <rect x="{{ x }}" y="{{ py - 4.5 }}" width="10" height="9" rx="1.5" fill="{{ '#16c784' if loop.index is even else '#f05252' }}"/>
+            {% endfor %}
+            {# labels #}
+            <text x="12" y="{{ yt2 - 4 }}" fill="#16c784" font-size="10.5" font-weight="700">{{ st.t2_label }} {{ '%.2f'|format(st.t2) }}</text>
+            <text x="12" y="{{ yt1 - 4 }}" fill="#16c784" font-size="10.5" font-weight="700">{{ st.t1_label }} {{ '%.2f'|format(st.t1) }}</text>
+            <text x="12" y="{{ yz - 5 }}" fill="#38bdf8" font-size="10.5" font-weight="700">Z {{ '%.2f'|format(st.z) }}</text>
+            <text x="12" y="{{ ystop + 13 }}" fill="#f05252" font-size="10.5" font-weight="700">{{ st.stop_label }} {{ '%.2f'|format(st.stop) }}</text>
+            {% for a in st.liquidity[:2] %}
+              <text x="440" y="{{ svgy(a.price, lo, hi) - 4 }}" fill="#fb7185" font-size="9.5" font-weight="700" text-anchor="end">{{ a.label }} {{ '%.2f'|format(a.price) }}</text>
+            {% endfor %}
+          </svg>
+        </div>
+        <div class="viz-levels">
+          <span class="pill accent">Z {{ '%.2f'|format(st.z) }}</span>
+          <span class="pill down">{{ st.stop_label }} {{ '%.2f'|format(st.stop) }}</span>
+          <span class="pill up">{{ st.t1_label }} {{ '%.2f'|format(st.t1) }}</span>
+          <span class="pill up">{{ st.t2_label }} {{ '%.2f'|format(st.t2) }}</span>
+          <span class="pill warn">{{ st.liquidity|length }} liquidity</span>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="feature-row flip">
+      <div class="fr-text">
+        <span class="num">04 — REVIEW</span>
+        <h3>Replay it. Then write it down.</h3>
+        <p>Drag the replay slider back through the session and watch the boards rebuild minute by minute, as if the day were unfolding again. When you take a trade, log it in the journal with the setup and the habit behind it — the journal shows your win rate, net P&amp;L and which setups actually pay you.</p>
+        <ul>
+          <li>Replay any minute from 09:20 to the close, charts included</li>
+          <li>Journal with daily heatmap, setup breakdown and habit tags</li>
+          <li>Short lessons and a community board round out the workspace</li>
+        </ul>
+      </div>
+      <div class="viz">
+        <div class="viz-head"><b>Journal summary</b><span>Illustrative</span></div>
+        <div class="viz-quote">
+          <div class="score-row"><span class="muted">Win rate</span><b class="up">57.1%</b></div>
+          <div class="score-row"><span class="muted">Net P&amp;L</span><b class="up">+₹18,420</b></div>
+          <div class="score-row"><span class="muted">Best setup</span><b>Order block · 4 trades</b></div>
+          <div class="score-row"><span class="muted">Costliest habit</span><b class="down">Moved stop</b></div>
+        </div>
+        <div class="viz-levels">
+          <span class="pill">Heatmap</span><span class="pill">Setup stats</span><span class="pill">Habit check</span><span class="pill">Export</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ======================= AROUND THE TRADE ======================= #}
+<section class="section alt">
+  <div class="wrap">
+    <div class="section-head center">
+      <span class="kicker">Around the trade</span>
+      <h2>Everything you need before and <em>after the bell.</em></h2>
+      <p>The terminal is the centre of the product. These four rooms are what make it a daily habit.</p>
+    </div>
+    <div class="steps" style="grid-template-columns: repeat(4, 1fr)">
+      <div class="step">
+        <div class="big">J</div>
+        <h3>Journal</h3>
+        <p>Log every trade with entry, exit, setup and the habit that shaped it. Win rate, profit factor, net P&amp;L and a daily heatmap update instantly.</p>
+      </div>
+      <div class="step">
+        <div class="big">L</div>
+        <h3>Learn</h3>
+        <p>Bite-sized lessons on order blocks, strength, liquidity levels and position sizing, with mark-complete progress saved to this local workspace.</p>
+      </div>
+      <div class="step">
+        <div class="big">C</div>
+        <h3>Community</h3>
+        <p>A calm board for charts, process notes and questions. Like, comment and keep a record of how you read the same tape.</p>
+      </div>
+      <div class="step">
+        <div class="big">R</div>
+        <h3>Replay</h3>
+        <p>Missed the morning? Rewind the session minute by minute and watch structure, strength and picks rebuild themselves.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ======================= COMPARE ======================= #}
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="kicker">The difference</span>
+      <h2>A scanner gives you lists. <em>This gives you a decision.</em></h2>
+    </div>
+    <div class="compare">
+      <div class="col bad">
+        <h3>The usual routine</h3>
+        <ul>
+          <li>Fifteen charts open, none of them talking to each other</li>
+          <li>Strength judged by feel, usually after the move is over</li>
+          <li>Zones drawn differently every morning, stops picked from thin air</li>
+          <li>No idea whether the day is trending or chopping until it is too late</li>
+          <li>Trades remembered only when they worked</li>
+        </ul>
+      </div>
+      <div class="col good">
+        <h3>With {{ APP_NAME }}</h3>
+        <ul>
+          <li>One ranked board per side, rebuilt every minute after 09:20</li>
+          <li>Objective strength against the stock's own average daily range</li>
+          <li>Zone, invalidation, targets, liquidity levels and R:R drawn for you</li>
+          <li>Breadth and sector flow visible before you pick a chart</li>
+          <li>A journal that keeps the score honestly</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ======================= STEPS ======================= #}
+<section class="section alt">
+  <div class="wrap">
+    <div class="section-head center">
+      <span class="kicker">Your first hour</span>
+      <h2>Three steps, <em>then hands off the mouse.</em></h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="big">01</div>
+        <h3>Open the terminal</h3>
+        <p>Open the terminal and let the page sit. The boards start ranking at 09:20 IST once the opening auction noise has cleared. Check the market picture and which sector is leading.</p>
+      </div>
+      <div class="step">
+        <div class="big">02</div>
+        <h3>Shortlist at most three</h3>
+        <p>Use the picks as a starting point, not an order. Tap a name to open its chart: the active zone, invalidation level, targets and reward-to-risk are already on the candles.</p>
+      </div>
+      <div class="step">
+        <div class="big">03</div>
+        <h3>Mark the zone and size risk</h3>
+        <p>Wait for price to come to the zone. If a five-minute candle closes beyond the invalidation level, the idea is over. Log the trade in the journal either way.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ======================= LIVE NEWS + JOURNAL ======================= #}
+<section class="section" id="news">
+  <div class="wrap">
+    <div class="section-head" style="display:flex;justify-content:space-between;align-items:flex-end;max-width:none;gap:20px;flex-wrap:wrap">
+      <div style="max-width:680px">
+        <span class="kicker">Live desk</span>
+        <h2>Stock-moving headlines, <em>updated every moment.</em></h2>
+        <p>The news desk reads the same tape as the boards and publishes plain-English headlines as breadth, sector flow, picks, order blocks and event-risk flags change. No feed to refresh, no tab to hunt for.</p>
+      </div>
+      <a class="btn ghost sm" href="/news">All headlines →</a>
+    </div>
+    <div class="news-home-grid">
+      <div class="news-panel">
+        <div class="news-bar">
+          <span class="news-live"><span class="dot live-dot up"></span> Updating continuously</span>
+          <span class="news-provider" data-news-meta>{{ 'Simulated feed' if news_meta.simulated else 'Live feed' }} · {{ news_meta.count }} headlines</span>
+        </div>
+        <div class="news-list" id="homeNewsList" data-limit="{{ news_meta.home_limit }}">
+          {% for n in news %}{% include "_news_item.html" %}{% else %}
+          <div class="empty"><strong>The desk is warming up</strong>Fresh headlines appear as soon as the engine completes its next pass.</div>
+          {% endfor %}
+        </div>
+        <div class="news-disclaimer" data-news-disclaimer>{{ news_meta.disclaimer }}</div>
+      </div>
+      <div class="news-side">
+        <div class="news-side-head">
+          <h3>From the journal</h3>
+          <a class="btn ghost sm" href="/blog">All articles</a>
+        </div>
+        {% for p in posts %}
+        <a href="/blog/{{ p.slug }}" class="card card-pad news-post">
+          <div class="np-tag">{{ p.tags.split(',')[0]|trim }} · {{ p.published_at }}</div>
+          <div class="np-title">{{ p.title }}</div>
+          <div class="muted" style="font-size:13.5px">{{ p.excerpt }}</div>
+        </a>
+        {% endfor %}
+        <a class="card card-pad news-post" href="/news">
+          <div class="np-tag">Live desk</div>
+          <div class="np-title">Every headline, one page</div>
+          <div class="muted" style="font-size:13.5px">Breadth shifts, sector rotation, fresh picks, order-block setups and event-risk flags, newest first.</div>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ======================= FAQ ======================= #}
+<section class="section alt" id="faq">
+  <div class="wrap-narrow">
+    <div class="section-head center">
+      <span class="kicker">Questions</span>
+      <h2>Answered <em>before you ask.</em></h2>
+    </div>
+    <div class="faq">
+      {% for q, a in faq %}
+      <details {{ 'open' if loop.first }}>
+        <summary>{{ q|safe }}</summary>
+        <p>{{ a|safe }}</p>
+      </details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ======================= CTA ======================= #}
+<section class="section">
+  <div class="wrap">
+    <div class="cta-band">
+      <span class="eyebrow"><span class="dot accent"></span> Next session starts at 09:15 IST</span>
+      <h2>Stop flipping charts. <em>Start reading the board.</em></h2>
+      <p>Open the terminal, check the picture, shortlist three names. The zone is already drawn.</p>
+      <div class="row">
+        <a class="btn primary lg" href="/app">Open the terminal</a>
+        <a class="btn ghost lg" href="/news">See the live news desk</a>
+      </div>
+      <div class="cta-note">Personal use build · opens straight into the terminal, no login · simulated feed available with no credentials · not investment advice</div>
+    </div>
+  </div>
+</section>
+{% endblock %}

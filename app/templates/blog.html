@@ -1,0 +1,41 @@
+{% extends "site_base.html" %}
+{% block title %}Journal — {{ APP_NAME }}{% endblock %}
+{% block description %}Guides and notes on order blocks, liquidity levels, strength ranking and trading process.{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="wrap inner">
+    <span class="kicker">Journal</span>
+    <h1>Notes on structure, levels and process</h1>
+    <p>Plain-English guides to how the engine reads a session — order blocks, liquidity, strength and risk — written for traders who would rather understand the why.</p>
+  </div>
+</section>
+<section style="padding: 30px 0 60px">
+  <div class="wrap">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;align-items:center">
+      <a href="/blog" class="pill {{ 'accent' if not active_tag }}" style="padding:6px 12px;text-transform:none;font-size:12.5px;letter-spacing:0">All articles</a>
+      {% for t in tags %}
+        <a href="/blog?tag={{ t|urlencode }}" class="pill {{ 'accent' if active_tag == t }}" style="padding:6px 12px;text-transform:none;font-size:12.5px;letter-spacing:0">{{ t }}</a>
+      {% endfor %}
+    </div>
+    {% if posts %}
+    <div class="blog-grid">
+      {% for p in posts %}
+      <a class="post-card" href="/blog/{{ p.slug }}">
+        <div class="cover"><span>{{ p.tags.split(',')[0]|trim }}</span></div>
+        <div class="body">
+          <h3>{{ p.title }}</h3>
+          <p>{{ p.excerpt }}</p>
+          <div class="meta">
+            <span>{{ p.published_at }}</span>
+            <span>{{ (p.tags.split(' · ')[0]) }}</span>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty card"><strong>No articles with that tag yet</strong>Try another topic or <a href="/blog" class="accent">view everything</a>.</div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

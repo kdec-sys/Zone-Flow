@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}{{ APP_NAME }} — {{ APP_TAGLINE }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}Order-block and liquidity levels, clean strength ranking and a single-screen F&amp;O terminal.{% endblock %}">
+  <meta name="theme-color" content="#070b11">
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <script>try{var t=localStorage.getItem('ob-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+  <link rel="stylesheet" href="/static/css/ui.css?v=20261223b">
+  {% block css %}{% endblock %}
+</head>
+<body class="{% block bodyclass %}{% endblock %}" data-page="{{ page|default('') }}">
+  {% block body %}{% endblock %}
+  <div id="toasts" aria-live="polite"></div>
+  <script src="/static/js/ui.js?v=20261223b"></script>
+  {% block js %}{% endblock %}
+</body>
+</html>

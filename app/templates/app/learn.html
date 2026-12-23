@@ -1,0 +1,24 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-title">
+  <div>
+    <h1>Learn</h1>
+    <p>Short, practical lessons on order blocks, strength, liquidity levels and risk. Open a lesson, read the notes, mark it complete when it clicks.</p>
+  </div>
+  <span class="pill accent" id="learnProgressText">{{ done }} of {{ videos|length }} lessons complete · {{ ((done / videos|length * 100)|round|int) if videos else 0 }}%</span>
+</div>
+
+<div class="progress-line" style="max-width:560px"><i id="learnProgress" style="width: {{ ((done / videos|length * 100)|round|int) if videos else 0 }}%"></i></div>
+
+<div class="lesson-list" id="lessonList">
+  <div class="empty card"><strong>Loading lessons…</strong></div>
+</div>
+
+<div class="card card-pad mt16" style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
+  <div style="flex:1;min-width:240px">
+    <div class="sec-title" style="margin-bottom:4px">How to use the lessons</div>
+    <div class="muted" style="font-size:13px;line-height:1.6">Read one lesson before the session opens and pick a single thing to watch for in the terminal that day. The engine is a tool for structured thinking — it does not predict the market, and nothing here is investment advice.</div>
+  </div>
+  <a class="btn primary" href="/app" style="flex:none">Open the terminal</a>
+</div>
+{% endblock %}

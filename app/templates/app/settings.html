@@ -1,0 +1,51 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-title">
+  <div>
+    <h1>Settings</h1>
+    <p>Your local profile, display preferences and data notes.</p>
+  </div>
+</div>
+
+<div class="two-col">
+  <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+    <div class="card card-pad">
+      <div class="sec-title">Profile</div>
+      <form id="profileForm" autocomplete="off">
+        <div class="field">
+          <label for="profileName">Display name</label>
+          <input class="input" id="profileName" name="name" type="text" maxlength="60" value="{{ user.display }}" required>
+          <div class="dim" style="font-size:12px;margin-top:5px">Shown on the community board and in the top bar.</div>
+        </div>
+        <div class="field">
+          <label>Workspace</label>
+          <div class="rule-box">
+            <div>
+              <div class="rl">Local single-user workspace</div>
+              <div class="dim" style="font-size:12px">No sign-in, account or password. This terminal opens straight to your profile on this machine.</div>
+            </div>
+            <span class="pill accent">Local</span>
+          </div>
+        </div>
+        <button class="btn primary" id="profileSave" type="submit">Save changes</button>
+      </form>
+    </div>
+  </div>
+
+  <aside style="display:flex;flex-direction:column;gap:14px;min-width:0">
+    <div class="card card-pad">
+      <div class="sec-title">Appearance</div>
+      <div class="muted" style="font-size:13px;line-height:1.6">Prefer a light room? The sun / moon button in the top bar switches the whole workspace and marketing site between the dark and light themes. The choice is remembered on this device.</div>
+      <button class="btn ghost sm mt12" type="button" data-theme-toggle>Toggle theme</button>
+    </div>
+
+    <div class="card card-pad">
+      <div class="sec-title">Data &amp; privacy</div>
+      <div class="muted" style="font-size:13px;line-height:1.65">
+        This is a personal-use build. Your journal, lesson progress, posts and settings live in a local SQLite file on the machine running the server. No data leaves it except requests to the market-data feed you configure.
+        Read the <a href="/privacy" style="color:var(--accent)">privacy policy</a> and <a href="/disclosures" style="color:var(--accent)">risk disclosures</a>.
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}
